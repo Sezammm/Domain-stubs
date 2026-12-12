@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <link rel="icon" type="image/png" href="favicon.png">
+  
+  <title>Рандомные видео</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(87, 108, 255, 0.35), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255, 0, 128, 0.25), transparent 30%),
+        linear-gradient(135deg, #09090f 0%, #111827 50%, #05060a 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      mask-image: radial-gradient(circle at center, black, transparent 80%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .video-list {
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 35px;
+      animation: fadeUp 1s ease;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 10px 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(10px);
+      font-size: 14px;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 6vw, 78px);
+      line-height: 0.95;
+      font-weight: 700;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+      background: linear-gradient(to right, #ffffff, #a5b4fc, #f9a8d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      margin: 0 auto;
+      font-size: 18px;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.72);
+    }
+
+    .video-card {
+      position: relative;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 30px;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 20px 80px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(255,255,255,0.05) inset;
+      animation: fadeUp 1.2s ease;
+    }
+
+    .video-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(99,102,241,0.35), transparent 70%);
+      top: -200px;
+      right: -150px;
+      pointer-events: none;
+      filter: blur(20px);
+    }
+
+    video {
+      width: 100%;
+      display: block;
+      background: black;
+      aspect-ratio: 16/9;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 28px;
+      flex-wrap: wrap;
+      background: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+    }
+
+    .footer-left h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .footer-left p {
+      color: rgba(255,255,255,0.6);
+      font-size: 15px;
+    }
+
+
+    .source-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: rgba(255,255,255,0.72);
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .source-link:hover {
+      color: white;
+      transform: translateX(2px);
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .play-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .icon {
+      width: 14px;
+      height: 14px;
+      border-left: 14px solid white;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+    }
+
+
+    .audio-card {
+      position: relative;
+      margin-bottom: 34px;
+      padding: 24px 28px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 20px 80px rgba(0,0,0,0.45),
+        0 0 0 1px rgba(255,255,255,0.05) inset;
+      animation: fadeUp 0.9s ease;
+    }
+
+    .audio-card::before {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      top: -220px;
+      right: -80px;
+      background: radial-gradient(circle, rgba(249,168,212,0.28), transparent 70%);
+      pointer-events: none;
+      filter: blur(18px);
+    }
+
+    .audio-main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .audio-info h2 {
+      font-size: 24px;
+      margin-bottom: 7px;
+    }
+
+    .audio-info p {
+      color: rgba(255,255,255,0.6);
+      font-size: 14px;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .audio-controls audio {
+      width: min(420px, 70vw);
+      height: 42px;
+    }
+
+    @media (max-width: 700px) {
+      .audio-card {
+        padding: 22px;
+      }
+
+      .audio-main,
+      .audio-controls {
+        width: 100%;
+      }
+
+      .audio-controls audio {
+        width: 100%;
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .play-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .subtitle {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <section class="audio-card">
+      <div class="audio-main">
+        <div class="audio-info">
+          <h2>ДДТ - Бродяга</h2>
+          <p>Audio track для друзей</p>
+        </div>
+
+        <div class="audio-controls">
+          <audio id="ddtAudio" controls preload="metadata">
+            <source src="DDT-Brodyaga.mp3" type="audio/mpeg">
+            Ваш браузер не поддерживает воспроизведение аудио.
+          </audio>
+
+          <button class="play-btn" id="ddtPlayBtn" onclick="toggleAudio()">
+            <span class="icon"></span>
+            <span id="ddtPlayText">Play</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero">
+      <div class="tag">Just ordinary web-page</div>
+      <h1>Рандомные видео</h1>
+      <p class="subtitle">
+        Максим Дашинимаев х Ariuna - Баяртай (feat. Лудуб Очиров)
+      </p>
+    </section>
+
+    <div class="video-list">
+      <div class="video-card">
+        <div class="video-glow"></div>
+
+        <video id="lVideo" controls preload="metadata" poster="">
+          <source src="video.mp4" type="video/mp4">
+          Ваш браузер не поддерживает воспроизведение видео.
+        </video>
+
+        <div class="footer">
+          <div class="footer-left">
+            <h2>Максим Дашинимаев х Ariuna - Баяртай (feat. Лудуб Очиров)</h2>
+            <p>Full HD video experience • Clean cinematic design</p>
+            <a class="source-link" href="https://www.youtube.com/watch?v=I3jWEX_Wto0&amp;list=RDI3jWEX_Wto0&amp;start_radio=1" target="_blank" rel="noopener noreferrer">Оригинал на YouTube ↗</a>
+          </div>
+
+          <button class="play-btn" onclick="toggleVideo('lVideo')">
+            <span class="icon"></span>
+            Play / Pause
+          </button>
+        </div>
+      </div>
+
+      <br>
+	  <br>
+	  <br>
+
+      <div class="video-card">
+        <div class="video-glow"></div>
+
+        <video id="fungisVideo" controls preload="metadata" poster="">
+          <source src="Fungis.mp4" type="video/mp4">
+          Ваш браузер не поддерживает воспроизведение видео.
+        </video>
+
+        <div class="footer">
+          <div class="footer-left">
+            <h2>Fungis</h2>
+            <p>Second video • Clean cinematic design</p>
+            <a class="source-link" href="https://www.youtube.com/watch?v=BiPEzfXDg_g" target="_blank" rel="noopener noreferrer">Оригинал на YouTube ↗</a>
+          </div>
+
+          <button class="play-btn" onclick="toggleVideo('fungisVideo')">
+            <span class="icon"></span>
+            Play / Pause
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    function toggleAudio() {
+      const audio = document.getElementById('ddtAudio');
+      const buttonText = document.getElementById('ddtPlayText');
+
+      if (!audio) return;
+
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+
+      if (buttonText) {
+        buttonText.textContent = audio.paused ? 'Play' : 'Pause';
+      }
+    }
+
+    const ddtAudio = document.getElementById('ddtAudio');
+    if (ddtAudio) {
+      ddtAudio.addEventListener('play', () => {
+        const buttonText = document.getElementById('ddtPlayText');
+        if (buttonText) buttonText.textContent = 'Pause';
+      });
+
+      ddtAudio.addEventListener('pause', () => {
+        const buttonText = document.getElementById('ddtPlayText');
+        if (buttonText) buttonText.textContent = 'Play';
+      });
+    }
+
+    function toggleVideo(videoId) {
+      const video = document.getElementById(videoId);
+
+      if (!video) return;
+
+      if (video.paused) {
+        video.play();
+      } else {
+        video.pause();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        toggleVideo('lVideo');
+      }
+    });
+  </script>
+</body>
+</html>
