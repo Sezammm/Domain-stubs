@@ -40,6 +40,14 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/sezam_deploy
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/sezam_deploy ~/.ssh/known_hosts
+      - name: Validate deployment SSH key
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! ssh-keygen -y -P '' -f ~/.ssh/sezam_deploy </dev/null >/dev/null 2>&1; then
+            echo '::error::SEZAM_DEPLOY_KEY cannot be read without a passphrase. Check that the Secret contains a complete, valid private SSH key with no passphrase.'
+            exit 1
+          fi
       - name: Upload site, preserving media and existing server files
         shell: bash
         run: |
